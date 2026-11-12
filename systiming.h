@@ -34,6 +34,12 @@ enum {
 //	stHTTP,
 	stACT_S0, stACT_S1, stACT_S2, stACT_S3, stACT_SX,
 	stI2Ca, stI2Cb, stI2Cc,
+#if (cmakeATEPDU > 0)				// ate-psu-ext6ch (bench PDU): project-owned I2C buses, relays and LVGL
+	stPDUi2cR, stPDUi2cW,			// one register read / write on the sense bus
+	stPDUacq,						// one complete sample of all INA3221 channels
+	stPDUrly,						// relay image apply (XL9535)
+	stPDUgui,						// one LVGL flush
+#endif
 //	stFOTA,
 //	stTFTP,							// TFTP task execution timing...
 //	stRTOS,
