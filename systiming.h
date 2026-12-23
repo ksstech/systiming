@@ -40,6 +40,9 @@ enum {
 	stPDUrly,						// relay image apply (XL9535)
 	stPDUgui,						// one LVGL flush
 #endif
+#if (cmakeTRIO > 0)					// trio-panel-5k6w: STM32 link, motor control, MQTT, HTTP, syslog
+	stTRIO_EXT, stTRIO_CTRL, stTRIO_MQTT, stTRIO_HTTP, stTRIO_SLOG,
+#endif
 //	stFOTA,
 //	stTFTP,							// TFTP task execution timing...
 //	stRTOS,
@@ -120,6 +123,9 @@ enum {
 	stRTOS=31,
 #if (cmakeGUI == 0)
 	stGUI0=31, stGUI1=31,
+#endif
+#if (cmakeTRIO == 0)
+	stTRIO_EXT=31, stTRIO_CTRL=31, stTRIO_MQTT=31, stTRIO_HTTP=31, stTRIO_SLOG=31,
 #endif
 // ####################### DEVICES #######################
 #if	(HAL_ADE7953 == 0)

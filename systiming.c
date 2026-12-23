@@ -7,7 +7,7 @@
 #include "syslog.h"
 #include "FreeRTOS_Support.h"
 
-#include "xtensa/hal.h"
+#include "esp_cpu.h"
 #include "esp_timer.h"
 #ifdef ESP_PLATFORM
 	#include <rom/ets_sys.h>
@@ -27,7 +27,7 @@
 
 #define	vSysTimerSetType(i,x)		maskSET2B(STtype,i,x,u64_t)
 #define	xSysTimerGetType(i)			maskGET2B(STtype,i,u64_t)
-#define xSysTimerGetTime(t)	(t==stCLOCKS ? xthal_get_ccount() : t==stMICROS ? esp_timer_get_time() : xTaskGetTickCount())
+#define xSysTimerGetTime(t)	(t==stCLOCKS ? GET_CLOCK_COUNTER() : t==stMICROS ? esp_timer_get_time() : xTaskGetTickCount())
 
 // #################################### Local static variables #####################################
 
@@ -323,8 +323,8 @@ void vClockDelayUsec(u32_t uSec) {
 	ets_delay_us(uSec);
 #else
 	IF_myASSERT(debugPARAM, uSec < (UINT32_MAX / configCLOCKS_PER_USEC));
-	u32_t ClockEnd	= xthal_get_ccount() + (uSec * (u32_t)configCLOCKS_PER_USEC);
-	while ((ClockEnd - xthal_get_ccount()) > configCLOCKS_PER_USEC );
+	u32_t ClockEnd	= GET_CLOCK_COUNTER() + (uSec * (u32_t)configCLOCKS_PER_USEC);
+	while ((ClockEnd - GET_CLOCK_COUNTER()) > configCLOCKS_PER_USEC );
 #endif
 }
 
@@ -364,21 +364,21 @@ static void vSysTimingTestSet(u32_t Type, char * Tag, u32_t Delay) {
 void vSysTimingTest(void) {
 #if	(systimerTEST_DELAY)								/* Test the uSec delays */
 	u32_t uClock, uSecs;
-	uClock = xthal_get_ccount();
+	uClock = GET_CLOCK_COUNTER();
 	vClockDelayUsec(100);
-	uSecs = xthal_get_ccount();
+	uSecs = GET_CLOCK_COUNTER();
 	xReport(NULL, "Delay=%'lu uS" strNL, (uSecs - uClock) / configCLOCKS_PER_USEC);
 
 	vTaskDelay(systimerINTERVAL);
-	uClock = xthal_get_ccount();
+	uClock = GET_CLOCK_COUNTER();
 	vClockDelayUsec(1000);
-	uSecs = xthal_get_ccount();
+	uSecs = GET_CLOCK_COUNTER();
 	xReport(NULL, "Delay=%'lu uS" strNL, (uSecs - uClock) / configCLOCKS_PER_USEC);
 
 	vTaskDelay(systimerINTERVAL);
-	uClock = xthal_get_ccount();
+	uClock = GET_CLOCK_COUNTER();
 	vClockDelayUsec(10000);
-	uSecs = xthal_get_ccount();
+	uSecs = GET_CLOCK_COUNTER();
 	xReport(NULL, "Delay=%'lu uS" strNL, (uSecs - uClock) / configCLOCKS_PER_USEC);
 #endif
 
